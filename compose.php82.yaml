@@ -1,0 +1,8 @@
+name: myLocalEnv
+services:
+  php82cli:
+    image: tyamahori/my-local-php:8.2
+    volumes:
+      - source: ../eg-r2
+        target: /var/www/html
+        type: bind

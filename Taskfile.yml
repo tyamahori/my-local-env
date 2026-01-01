@@ -1,0 +1,76 @@
+version: '3'
+silent: false
+vars:
+  PHP_84_DOCKERFILE_PATH: .docker/php84.Dockerfile
+  PHP_84_TAG: tyamahori/my-local-php:8.4
+
+  USER_NAME:
+    sh: whoami
+  USER_ID:
+    sh: id -u
+  GROUP_ID:
+    sh: id -g
+
+tasks:
+  default:
+    cmds:
+      - echo Welcome to tyamahori/mylocal-env Project!! {{ .USER_NAME }}
+      - task -a
+  info:
+    cmds:
+      - echo {{ .USER_NAME }}
+  buildPhp84:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker build \
+        -t {{ .PHP_84_TAG }} \
+        -f {{ .PHP_84_DOCKERFILE_PATH }} \
+        --target=local \
+        --build-arg USER_ID={{ .USER_ID }} \
+        --build-arg GROUP_ID={{ .GROUP_ID }} \
+        --build-arg USER_NAME={{ .USER_NAME }} \
+        .
+  buildPhp82:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker build \
+        -t tyamahori/my-local-php:8.2 \
+        -f .docker/php.Dockerfile \
+        --target=phpcli82 \
+        --build-arg USER_ID={{ .USER_ID }} \
+        --build-arg GROUP_ID={{ .GROUP_ID }} \
+        --build-arg USER_NAME={{ .USER_NAME }} \
+        .
+  buildPhp85:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker build \
+        -t tyamahori/my-local-php:8.5 \
+        -f .docker/php.Dockerfile \
+        --target=phpcli85 \
+        --build-arg USER_ID={{ .USER_ID }} \
+        --build-arg GROUP_ID={{ .GROUP_ID }} \
+        --build-arg USER_NAME={{ .USER_NAME }} \
+        .
+  run:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker run \
+        -v $(pwd):/home/tyamahori/project \
+        -w /home/tyamahori/project \
+        --rm tyamahori/my-local-php:8.2 bash -c '{{ .CLI_ARGS }}'
+  php82:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker run \
+        -v $(pwd):/home/tyamahori/project \
+        -w /home/tyamahori/project \
+        --rm tyamahori/my-local-php:8.2 bash -c 'php {{ .CLI_ARGS }}'
+      
+
+# docker run -v $(pwd):/opt/project -w /opt/project --rm tyamahori/my-local-php:8.2 bash
