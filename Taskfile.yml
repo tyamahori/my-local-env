@@ -1,9 +1,6 @@
 version: '3'
 silent: false
 vars:
-  PHP_84_DOCKERFILE_PATH: .docker/php84.Dockerfile
-  PHP_84_TAG: tyamahori/my-local-php:8.4
-
   USER_NAME:
     sh: whoami
   USER_ID:
@@ -43,6 +40,7 @@ tasks:
         --build-arg GROUP_ID={{ .GROUP_ID }} \
         --build-arg USER_NAME={{ .USER_NAME }} \
         .
+  # docker run -v $(pwd):/opt/project -w /opt/project --rm tyamahori/my-local-php:8.2 bash
   buildPhp85:
     requires:
       vars: [ CLI_ARGS ]
@@ -72,5 +70,21 @@ tasks:
         -w /home/tyamahori/project \
         --rm tyamahori/my-local-php:8.2 bash -c 'php {{ .CLI_ARGS }}'
       
-
-# docker run -v $(pwd):/opt/project -w /opt/project --rm tyamahori/my-local-php:8.2 bash
+  buildUbuntu:
+    requires:
+      vars: [ CLI_ARGS ]
+    cmd: |
+      docker build \
+        -t tyamahori/my-local-workspace:ubuntu2404 \
+        -f .docker/workspace.Dockerfile \
+        --target=ubuntu2404 \
+        --build-arg USER_ID={{ .USER_ID }} \
+        --build-arg GROUP_ID={{ .GROUP_ID }} \
+        --build-arg USER_NAME={{ .USER_NAME }} \
+        .
+  bashUbuntu:
+    cmd: |
+      docker run -it --rm tyamahori/my-local-workspace:ubuntu2404 bash
+  runUbuntu:
+    cmd: |
+      docker run -it --rm tyamahori/my-local-workspace:ubuntu2404 bash -c '{{ .CLI_ARGS }}'
