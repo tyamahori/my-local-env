@@ -23,20 +23,7 @@ ENV COMPOSER_HOME=/composer \
 
 RUN apt-get update \
     && apt-get install -yq --no-install-recommends git unzip \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY --from=composer /usr/bin/composer /usr/bin/composer
-COPY --from=basephpextensioninstaller /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
-COPY --from=task /go/bin/task /usr/bin/task
-COPY --from=runn /go/bin/runn /usr/bin/runn
-
-RUN apt-get update \
-    && apt-get install -yq --no-install-recommends \
-      dnsutils \
-      iproute2 \
-      iputils-ping \
-      vim && rm -rf /var/lib/apt/lists/*
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ARG USER_ID
 ARG GROUP_ID
@@ -45,12 +32,23 @@ RUN groupadd -o -g ${GROUP_ID} ${USER_NAME} \
     && useradd -oml -u ${USER_ID} -g ${GROUP_ID} ${USER_NAME} \
     && install -d -o ${USER_NAME} -g ${USER_NAME} /composer /var/www/html /opt/project
 
+RUN apt-get update && apt-get install -yq --no-install-recommends \
+      dnsutils \
+      iproute2 \
+      iputils-ping \
+      vim && \
+      apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --from=basephpextensioninstaller /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
 RUN install-php-extensions gd \
     intl \
     zip \
     bcmath \
-    xdebug-3.4.7
+    xdebug
 
+COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY --from=task /go/bin/task /usr/bin/task
+COPY --from=runn /go/bin/runn /usr/bin/runn
 USER ${USER_NAME}
 
 
@@ -63,20 +61,7 @@ ENV COMPOSER_HOME=/composer \
 
 RUN apt-get update \
     && apt-get install -yq --no-install-recommends git unzip \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY --from=composer /usr/bin/composer /usr/bin/composer
-COPY --from=basephpextensioninstaller /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
-COPY --from=task /go/bin/task /usr/bin/task
-COPY --from=runn /go/bin/runn /usr/bin/runn
-
-RUN apt-get update \
-    && apt-get install -yq --no-install-recommends \
-      dnsutils \
-      iproute2 \
-      iputils-ping \
-      vim && rm -rf /var/lib/apt/lists/*
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 ARG USER_ID
 ARG GROUP_ID
@@ -85,10 +70,21 @@ RUN groupadd -o -g ${GROUP_ID} ${USER_NAME} \
     && useradd -oml -u ${USER_ID} -g ${GROUP_ID} ${USER_NAME} \
     && install -d -o ${USER_NAME} -g ${USER_NAME} /composer /var/www/html /opt/project
 
+RUN apt-get update && apt-get install -yq --no-install-recommends \
+      dnsutils \
+      iproute2 \
+      iputils-ping \
+      vim && \
+      apt-get clean && rm -rf /var/lib/apt/lists/*
+
+COPY --from=basephpextensioninstaller /usr/bin/install-php-extensions /usr/local/bin/install-php-extensions
 RUN install-php-extensions gd \
     intl \
     zip \
     bcmath \
     xdebug
 
+COPY --from=composer /usr/bin/composer /usr/bin/composer
+COPY --from=task /go/bin/task /usr/bin/task
+COPY --from=runn /go/bin/runn /usr/bin/runn
 USER ${USER_NAME}

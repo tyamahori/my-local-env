@@ -85,6 +85,9 @@ tasks:
   bashUbuntu:
     cmd: |
       docker run -it --rm tyamahori/my-local-workspace:ubuntu2404 bash
+  bashUbuntuAsRoot:
+    cmd: |
+      docker run -it -u root --rm tyamahori/my-local-workspace:ubuntu2404 bash
   runUbuntu:
     cmd: |
-      docker run -it --rm tyamahori/my-local-workspace:ubuntu2404 bash -c '{{ .CLI_ARGS }}'
+      docker run -it --rm tyamahori/my-local-workspace:ubuntu2404 bash -c "{{ .CLI_ARGS }}"
